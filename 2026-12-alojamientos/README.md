@@ -14,6 +14,8 @@ Sacamos al azar 500 de las 8.826 fichas de alojamiento del [buscador de Sernatur
 
 *Two batches: a 250-listing pilot and, after seeing its result, 250 more from the same draw. All three casinos were in the first batch, so we give no overall casino rate.*
 
+**El estudio contado en simple:** https://estudioalero.com/estudios/enlaces-alojamientos-2026/
+
 **En Kaggle:** [dataset](https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces) y [notebook](https://www.kaggle.com/code/estudioalero/enlaces-que-no-llegan).
 
 ## Qué hay aquí

@@ -16,10 +16,11 @@ Medimos cómo aparecen en internet los negocios de Chile. Cada estudio trae su d
 - **Muestra al azar** y margen de error a la vista. Si la muestra es chica, se dice.
 - Un programa abre cada sitio una vez, sin saltar protecciones. Lo dudoso se revisa a mano.
 - **Nadie queda identificado:** el dataset no lleva nombres, direcciones web ni ubicación.
+- El estudio contado en simple, con sus límites, está en [estudioalero.com/estudios](https://estudioalero.com/estudios/).
 - Todas las cifras se rehacen con el notebook. También está en Kaggle: [dataset](https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces) y [notebook](https://www.kaggle.com/code/estudioalero/enlaces-que-no-llegan). Si corregimos algo, queda en el historial.
 
 ## Cómo citar
-> Estudio Alero (2026). *¿A dónde llevan los enlaces del buscador oficial de alojamientos de Chile?* Versión 1.0. https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces
+> Estudio Alero (2026). *¿A dónde llevan los enlaces del buscador oficial de alojamientos de Chile?* Versión 1.0. https://estudioalero.com/estudios/enlaces-alojamientos-2026/
 
 También sirve el botón «Cite this repository» de GitHub.
 
