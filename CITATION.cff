@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Si usas este dataset, cítalo así."
+title: "¿A dónde llevan los enlaces del buscador oficial de alojamientos de Chile?"
+type: dataset
+version: "0.1-piloto"
+date-released: 2026-12-22
+authors:
+  - name: "Estudio Alero"
+    email: hola@estudioalero.com
+    website: "https://estudioalero.com"
+repository-code: "https://github.com/estudioalero/estudios"
+license: CC-BY-4.0
+keywords:
+  - chile
+  - turismo
+  - alojamientos
+  - internet
