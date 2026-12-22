@@ -10,12 +10,13 @@ Sacamos al azar 249 de las 8.826 fichas de alojamiento del [buscador de Sernatur
 
 **Límites:** habla de los alojamientos de ese buscador, no de todas las pymes. Un enlace que no llega puede ser un dato antiguo de la ficha: no significa que el negocio cerró. Un solo día. Incluye cadenas de hoteles.
 
-**En Kaggle:** [dataset](https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces) y [notebook](https://www.kaggle.com/code/estudioalero/a-donde-llevan-los-enlaces).
+**En Kaggle:** [dataset](https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces) y [notebook](https://www.kaggle.com/code/estudioalero/enlaces-que-no-llegan).
 
 ## Qué hay aquí
 | Archivo | Qué es |
 |---|---|
 | [`enlaces-alojamientos-chile.ipynb`](enlaces-alojamientos-chile.ipynb) | El notebook, con todos los gráficos y cifras |
+| `kaggle/` | El mismo notebook en un solo archivo, como está publicado en Kaggle |
 | `data/muestra.csv` | Una fila por ficha sorteada (249), en orden al azar |
 | `data/sitios_que_llegan.csv` | Una fila por sitio que llega (58). No se puede unir con la otra tabla, a propósito |
 | `data/resumen.csv` | Los totales |

@@ -1,11 +1,13 @@
 # La portada y los recuadros: HTML y CSS con la letra y los colores del estudio. Sin estilos (en GitHub) queda el texto en orden.
-import base64
+import base64, re
 
 ESTILO = """
 .ea{font-family:"Alero Texto",Arial,sans-serif;line-height:1.4;box-sizing:border-box;max-width:920px;margin:0 0 8px}
 .ea *{box-sizing:border-box}
+.ea p,.ea td,.ea th{font-family:"Alero Texto",Arial,sans-serif;letter-spacing:0}
 .ea-hero{background:#08080a;color:#f3efe8;border-radius:22px;overflow:hidden}
 .ea-hero .texto{padding:clamp(24px,6vw,52px) clamp(20px,6vw,52px) 0}
+.ea .marca,.ea .pct{font-family:"Alero Ancha",Arial,sans-serif}
 .ea-hero .marca{font-family:"Alero Ancha",Arial,sans-serif;font-size:15px;letter-spacing:-.01em;margin:0;color:#f3efe8}
 .ea-hero .marca span{font-family:"Alero Texto",Arial,sans-serif;color:#a5a19a;letter-spacing:0;margin-left:10px}
 .ea-hero h1{font-family:"Alero Serif",Georgia,serif!important;font-weight:400!important;font-size:clamp(38px,8.2vw,72px)!important;line-height:.98!important;letter-spacing:-.012em;color:#f3efe8!important;margin:clamp(22px,4vw,34px) 0 0!important;padding:0!important;border:0!important;text-wrap:balance}
@@ -23,7 +25,8 @@ ESTILO = """
 @media (min-width:500px){.ea-cifras{grid-template-columns:repeat(4,1fr)}.ea-cifras strong{font-size:clamp(34px,6vw,50px)}}
 .ea-tabla{background:#f3efe8;color:#0c0c0e;border-radius:18px;padding:10px clamp(12px,3vw,28px) 22px}
 .ea-tabla table{width:100%!important;border-collapse:collapse!important;margin:0!important;border:0!important;font-size:15px!important;table-layout:auto}
-.ea-tabla tr{background:none!important;border:0!important}
+.ea-tabla table,.ea-tabla thead,.ea-tabla tbody,.ea-tabla tr,.ea-tabla tr:hover,.ea-tabla td,.ea-tabla th{background:none}
+.ea-tabla tr{border:0}
 .ea-tabla td,.ea-tabla th{border:0!important;border-bottom:1px solid #dcd6cb!important;padding:9px 6px!important;text-align:left!important;color:#0c0c0e!important;vertical-align:middle!important;white-space:normal!important;font-weight:400!important;max-width:none!important}
 .ea-tabla th{color:#55524d!important;font-size:13px!important}
 .ea-tabla .grupo td{font-family:"Alero Serif",Georgia,serif;font-size:23px;line-height:1.1;padding:24px 6px 8px!important;border-bottom:1.5px solid #0c0c0e!important}
@@ -49,7 +52,8 @@ ESTILO = """
 def estilos(letras):
     nombres = {"Alero Serif": "AleroSerif", "Alero Cursiva": "AleroCursiva", "Alero Ancha": "AleroAncha", "Alero Texto": "AleroTexto", "Alero Fuerte": "AleroFuerte"}
     fuentes = "".join(f'@font-face{{font-family:"{n}";src:url(data:font/ttf;base64,{base64.b64encode(letras[a]).decode()})}}' for n, a in nombres.items())
-    return f"<style>{fuentes}{ESTILO}</style>"
+    firme = re.sub(r"([a-z-]+:[^;{}]+?)(?:!important)?(?=[;}])", r"\1!important", ESTILO)   # Kaggle trae sus propios colores de párrafo y tabla
+    return f"<style>{fuentes}{firme}</style>"
 
 def portada(casos, fichas, universo, margen, jpg):
     n = sum(casos.values()); fallan = n - casos["llega"]; miles = f"{universo:,}".replace(",", ".")

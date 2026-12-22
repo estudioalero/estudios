@@ -1,6 +1,8 @@
 """Rehace todo desde data/: el notebook (corrido completo) y las imágenes.
+Salen dos copias con el mismo contenido: la de esta carpeta importa el código de src/, para que GitHub la muestre limpia,
+y la de kaggle/ lo lleva adentro, porque allá el notebook es un solo archivo.
 Uso: python src/build.py            Requiere: ver requirements.txt"""
-import base64, json, pathlib, sys, zlib
+import base64, json, pathlib, re, sys, zlib
 import nbformat as nf
 import pandas as pd
 from nbclient import NotebookClient
@@ -15,7 +17,7 @@ parte = lambda n: (SRC / n).read_text(encoding="utf-8").strip()
 M = nf.v4.new_markdown_cell
 def C(t, **cambios):
     for k, v in cambios.items(): t = t.replace(f"<<{k}>>", v)
-    c = nf.v4.new_code_cell(t.strip())
+    c = nf.v4.new_code_cell(re.sub(r"\n{3,}", "\n\n", t.strip()))
     c.metadata.update({"_kg_hide-input": True, "jupyter": {"source_hidden": True}, "tags": ["hide-input"]}); return c   # código oculto
 
 def seccion(n, hallazgo, texto, ingles):
@@ -28,7 +30,18 @@ def seccion(n, hallazgo, texto, ingles):
 
 *{ingles}*""")
 
-nb = nf.v4.new_notebook(cells=[
+LIBRERIA = """# Letras Archivo e Instrument Serif (licencia OFL), recortadas a los signos que se usan aquí
+LETRAS = {k: zlib.decompress(base64.b85decode(v)) for k, v in {
+""" + "\n".join(f'    "{k}": "{v}",' for k, v in LETRAS.items()) + """
+}.items()}
+
+""" + parte("fachada.py") + "\n\n" + parte("portada.py")
+IMPORTA = """# El dibujo, la portada y los gráficos están en src/
+import json, sys; sys.path.insert(0, "src")
+from fachada import *; from portada import *; from graficos import *
+LETRAS = {k: zlib.decompress(base64.b85decode(v)) for k, v in json.loads(pathlib.Path("src/fonts/fonts.json").read_text()).items()}"""
+
+def notebook(libreria, graficos): return nf.v4.new_notebook(cells=[
 C('''
 # La portada la dibuja este código desde los totales de la tabla: si cambian los datos, cambia el edificio.
 import base64, io, math, pathlib, tempfile, zlib
@@ -48,14 +61,7 @@ def margen(k, n, z=1.96):
     h = z * math.sqrt(p*(1-p)/n + z*z/(4*n*n)) / d
     return pd.Series({"cuántos": k, "de": n, "%": round(100*p), "desde %": round(100*(c-h)), "hasta %": round(100*(c+h))})
 
-# Letras Archivo e Instrument Serif (licencia OFL), recortadas a los signos que se usan aquí
-LETRAS = {k: zlib.decompress(base64.b85decode(v)) for k, v in {
-<<LETRAS>>
-}.items()}
-
-<<FACHADA>>
-
-<<PORTADA>>
+<<LIBRERIA>>
 
 destino = "a dónde lleva el enlace"
 casos = {"llega": cuenta(destino, "llega al alojamiento"), "no abre": cuenta(destino, "no abre"), "en venta": cuenta(destino, "dirección en venta"),
@@ -66,7 +72,7 @@ llega = medibles.resultado == "llega al alojamiento"
 no_llega = margen(int((~llega).sum()), len(medibles))
 jpg = io.BytesIO(); fachada(casos, LETRAS, "cabecera", 1.25).save(jpg, "JPEG", quality=90, subsampling=0)
 display(HTML(estilos(LETRAS) + portada(casos, len(muestra), UNIVERSO, (no_llega["desde %"], no_llega["hasta %"]), jpg.getvalue())))
-''', LETRAS="\n".join(f'    "{k}": "{v}",' for k, v in LETRAS.items()), FACHADA=parte("fachada.py"), PORTADA=parte("portada.py")),
+''', LIBRERIA=libreria),
 M("""## En tres líneas
 1. Sacamos al azar 249 de las 8.826 fichas de alojamiento del [buscador de Sernatur](https://serviciosturisticos.sernatur.cl/) y abrimos una vez cada sitio propio que declaran.
 2. De 105 enlaces que se pudieron medir, **58 llegan al alojamiento y 47 no: 45 %**, con un margen de 36 a 54 %.
@@ -79,7 +85,7 @@ M("""## En tres líneas
 
 <div style="border-left:5px solid #ff2d55;padding:4px 0 4px 18px;margin:26px 0">
 
-**Antes de citarlo.** Es un piloto y habla de los alojamientos de ese buscador, no de todas las pymes. Un enlace que no llega puede ser un dato antiguo de la ficha: **no significa que el negocio cerró.** Ningún negocio aparece identificado.
+<strong>Antes de citarlo.</strong> Es un piloto y habla de los alojamientos de ese buscador, no de todas las pymes. Un enlace que no llega puede ser un dato antiguo de la ficha: <strong>no significa que el negocio cerró.</strong> Ningún negocio aparece identificado.
 
 </div>
 
@@ -102,22 +108,22 @@ PIE = "249 fichas al azar de 8.826 · piloto, 22-dic-2026"
 def filas_de(tema, nombres):
     t = tabla[tabla.tema == tema].set_index("valor")
     return [(nombre, *t.loc[valor, ["%", "desde %", "hasta %"]], f"{t.loc[valor, 'cuántos']} de {t.loc[valor, 'de']}") for valor, nombre in nombres.items()]
-''', GRAFICOS=parte("graficos.py")),
+''', GRAFICOS=graficos),
 seccion(1, "Solo 58 de 249 fichas llevan al sitio del alojamiento",
 "Más de la mitad de las fichas no anota ningún sitio web propio. Entre las que sí lo hacen, cuatro no dejaron entrar a un lector automático y quedan fuera de la cuenta.",
 "More than half of the listings declare no website of their own. Four sites blocked automated readers and are left out."),
 C('''
-barras([("Fichas sorteadas", len(muestra), NEUTRO), ("Anotan un sitio propio", len(propio), NEUTRO),
+display(barras([("Fichas sorteadas", len(muestra), NEUTRO), ("Anotan un sitio propio", len(propio), NEUTRO),
         ("Se pudo medir el enlace", len(medibles), NEUTRO), ("El enlace llega al alojamiento", int(llega.sum()), TEXTO)],
-       "De la ficha al alojamiento", "Cuántas fichas quedan en cada paso", PIE)
+       "De la ficha al alojamiento", "Cuántas fichas quedan en cada paso", PIE))
 '''),
 seccion(2, "Casi la mitad no llega, y tres abren un casino",
 "Lo más común es que el enlace simplemente no abra. Pero no siempre queda vacío: tres direcciones hoy muestran un casino en línea.",
 "Most failing links simply do not open. Three now show an online casino."),
 C('''
-barras([("Llega al alojamiento", casos["llega"], NEUTRO), ("No abre", casos["no abre"], NO_LLEGA), ("Abre un casino en línea", casos["casino"], NO_LLEGA),
+display(barras([("Llega al alojamiento", casos["llega"], NEUTRO), ("No abre", casos["no abre"], NO_LLEGA), ("Abre un casino en línea", casos["casino"], NO_LLEGA),
         ("Dirección en venta", casos["en venta"], NO_LLEGA), ("Página vacía o en mantención", casos["vacía"], NO_LLEGA)],
-       "A dónde lleva cada enlace", f"{len(medibles)} enlaces medidos. En rosa, los {len(medibles) - int(llega.sum())} que no llegan", PIE)
+       "A dónde lleva cada enlace", f"{len(medibles)} enlaces medidos. En rosa, los {len(medibles) - int(llega.sum())} que no llegan", PIE))
 '''),
 M("""**¿Por qué un casino?** Una explicación probable: la dirección se deja de pagar, otra persona la inscribe y el enlace antiguo sigue apuntando ahí. Tres casos alcanzan para decir que ocurre, no para dar un porcentaje."""),
 seccion(3, "Con el registro al día, el enlace falla menos",
@@ -125,8 +131,8 @@ seccion(3, "Con el registro al día, el enlace falla menos",
 "The directory mixes current and non-current registrations. Links from current ones work far more often."),
 C(r'''
 t = tabla[tabla.tema.str.startswith("llega, según registro")]
-margenes(filas_de(t.tema.iloc[0], {"vigente": "Registro vigente", "no vigente": "Registro no vigente"}),
-         "Enlaces que llegan, según el registro", "El punto es lo medido; la línea,\nel margen del 95 %", PIE)
+display(margenes(filas_de(t.tema.iloc[0], {"vigente": "Registro vigente", "no vigente": "Registro no vigente"}),
+         "Enlaces que llegan, según el registro", "El punto es lo medido; la línea,\nel margen del 95 %", PIE))
 '''),
 M("""**Cómo leerlo.** Parte del problema son fichas antiguas que siguen a la vista. Los márgenes son anchos porque hay pocos casos, pero la diferencia se sostiene, como muestra la prueba siguiente."""),
 C('''
@@ -140,17 +146,17 @@ seccion(4, "Tres de cada cuatro hoteles anotan su sitio",
 "Las cabañas y los hostales lo hacen mucho menos: cerca de uno de cada tres. Este gráfico habla de tener un sitio anotado, no de que funcione.",
 "Hotels declare a website far more often than cabins or hostels. This is about declaring one, not about it working."),
 C(r'''
-margenes(filas_de("tiene sitio propio en la ficha, según tipo", {"Hotel, lodge o apart hotel": "Hotel, lodge o apart hotel",
+display(margenes(filas_de("tiene sitio propio en la ficha, según tipo", {"Hotel, lodge o apart hotel": "Hotel, lodge o apart hotel",
          "Cabañas o camping": "Cabañas o camping", "Hostal, hostería o residencial": "Hostal, hostería o residencial"}),
-         "Fichas con sitio propio, según tipo", "El punto es lo medido; la línea,\nel margen del 95 %", PIE)
+         "Fichas con sitio propio, según tipo", "El punto es lo medido; la línea,\nel margen del 95 %", PIE))
 '''),
 seccion(5, "Se leen bien en el teléfono, pero pocos muestran precios",
 "Miramos la portada de los 58 sitios que llegan. La gran mayoría se adapta al teléfono; uno de cada cinco muestra algún precio.",
 "Most sites that work are readable on a phone; one in five shows a price."),
 C(r'''
-margenes(filas_de("portada de los que llegan", {"se adapta al teléfono": "Se adapta al teléfono",
+display(margenes(filas_de("portada de los que llegan", {"se adapta al teléfono": "Se adapta al teléfono",
          "teléfono o WhatsApp en un toque": "Llamar o WhatsApp en un toque", "algún precio en la portada": "Muestra algún precio"}),
-         "Qué tiene la portada", "58 sitios que llegan. El punto es lo medido;\nla línea, el margen del 95 %", PIE)
+         "Qué tiene la portada", "58 sitios que llegan. El punto es lo medido;\nla línea, el margen del 95 %", PIE))
 '''),
 M("""**Son mínimos.** No revisamos las páginas interiores: un sitio puede mostrar sus precios más adentro."""),
 seccion(6, "Todas las cifras, con su margen",
@@ -205,12 +211,16 @@ display(HTML(f"""<div class="ea ea-cierre">
 <p class="marca">Estudio Alero</p></div>"""))
 ''', REPO=REPO, DATASET=DATASET),
 ])
-nb.metadata.update(kernelspec={"name": "python3", "display_name": "Python 3", "language": "python"}, language_info={"name": "python"})
-for i, c in enumerate(nb.cells): c["id"] = f"celda-{i:02d}"
-NotebookClient(nb, timeout=180, resources={"metadata": {"path": str(RAIZ)}}).execute()
-for c in nb.cells:
-    if c.cell_type == "code": c.metadata.pop("execution", None)
-nf.write(nb, RAIZ / "enlaces-alojamientos-chile.ipynb")
+def corre(nb, destino):
+    nb.metadata.update(kernelspec={"name": "python3", "display_name": "Python 3", "language": "python"}, language_info={"name": "python"})
+    for i, c in enumerate(nb.cells): c["id"] = f"celda-{i:02d}"
+    NotebookClient(nb, timeout=180, resources={"metadata": {"path": str(RAIZ)}}).execute()
+    for c in nb.cells:
+        if c.cell_type == "code": c.metadata.pop("execution", None)
+    destino.parent.mkdir(exist_ok=True); nf.write(nb, destino)
+
+corre(notebook(IMPORTA, ""), RAIZ / "enlaces-alojamientos-chile.ipynb")
+corre(notebook(LIBRERIA, parte("graficos.py")), RAIZ / "kaggle" / "enlaces-alojamientos-chile.ipynb")
 
 # Imágenes sueltas
 letras = {k: zlib.decompress(base64.b85decode(v)) for k, v in LETRAS.items()}
