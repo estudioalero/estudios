@@ -138,7 +138,7 @@ def grande(L, x, y, numero, palabra, clase):
 
 def fachada(casos, letras, formato="horizontal", escala=1.0, pie=None, alto=800):
     """casos = {"llega", "no abre", "en venta", "vacía", "ajena", "casino"}: cuántos enlaces hay de cada uno."""
-    n = sum(casos.values()); fallan = n - casos["llega"]
+    n = sum(casos.values()); apagadas = n - casos["llega"] - casos["casino"]   # las tres claves suman n
     W, H = {"horizontal": (1600, alto), "vertical": (1080, 1350), "cuadrado": (800, 800), "cabecera": (1200, 858)}[formato]
     L = Lienzo(W, H, escala, letras)
     L.degradado(0, 0, W, H, "#08080a", "#17171c")
@@ -152,8 +152,8 @@ def fachada(casos, letras, formato="horizontal", escala=1.0, pie=None, alto=800)
         L.texto(W / 2, suelo + 46, "Cada ventana es un enlace medido", "AleroTexto", 37, PAPEL, "m")
         if formato == "horizontal":
             grande(L, 200, 330, casos["llega"], "llegan", "llega")               # pocas palabras y grandes: Kaggle la muestra a 280 px
-            grande(L, 1400, 330, fallan, "no llegan", "no abre")
-            grande(L, 1400, 600, casos["casino"], "son casinos", "casino")
+            grande(L, 1400, 330, apagadas, "apagadas", "no abre")
+            grande(L, 1400, 600, casos["casino"], "casinos", "casino")
             L.texto(200, suelo + 47, "Estudio Alero", "AleroAncha", 34, PAPEL, "m", aire=-.02)
             L.texto(1400, suelo + 47, "Diciembre 2026", "AleroTexto", 32, GRIS, "m")
     else:
@@ -161,7 +161,7 @@ def fachada(casos, letras, formato="horizontal", escala=1.0, pie=None, alto=800)
         L.texto(540, suelo + 54, "Cada ventana es un enlace medido", "AleroTexto", 38, PAPEL, "m")
         y = suelo + 164
         dato(L, 90, y, 1.05, ["llega"], casos["llega"], ["con luz: llegan", "al alojamiento"])
-        dato(L, 420, y, 1.05, ["no abre"], fallan, ["no llegan:", *detalle], 30)
+        dato(L, 420, y, 1.05, ["no abre"], apagadas, ["apagadas:", *detalle], 30)
         dato(L, 730, y, 1.05, ["casino"], casos["casino"], ["con neón: abrían", "un casino en línea"], 30)
         for i, t in enumerate(pie or []): L.texto(90, H - 56 - (len(pie) - 1 - i) * 32, t, "AleroTexto", 25, GRIS)
         L.texto(990, H - 56, "Estudio Alero", "AleroAncha", 27, PAPEL, "r", aire=-.02)

@@ -72,7 +72,7 @@ def portada(casos, fichas, universo, margen, jpg):
 <p><strong>{fichas}</strong> fichas al azar, de {miles}</p>
 <p><strong>{n}</strong> enlaces que se pudieron medir</p>
 <p><strong>{fallan}</strong> no llegan: {round(100 * fallan / n)} %, con margen de {margen[0]} a {margen[1]} %</p>
-<p class="neon"><strong>{casos['casino']}</strong> abrían un casino en línea</p>
+<p class="neon"><strong>{casos['casino']}</strong> de esos {fallan} abrían un casino en línea</p>
 </div></div></div>"""
 
 def tabla_html(filas):

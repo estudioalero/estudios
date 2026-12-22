@@ -51,6 +51,7 @@ Sacamos al azar 500 de las 8.826 fichas de alojamiento del [buscador de Sernatur
 | Versión | Qué cambió |
 |---|---|
 | `v1.0` | 500 fichas en dos tandas. Se agrega la columna `tanda` y el resultado «abre otra página ajena» |
+| `v1.0.1` | Mismos datos. La leyenda de la imagen ahora separa 132, 90 y 3, que suman los 225 enlaces |
 | `v0.1-piloto` | 249 fichas. Faltaba una que no había abierto y que se recuperó después: 47 de 105, y ahora 47 de 106 |
 
 ## Rehacerlo
