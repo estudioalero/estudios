@@ -123,23 +123,32 @@ def dato(L, x, y, k, clases, numero, lineas, cuerpo=31):
     L.texto(x + 54 * k, y, str(numero), "AleroAncha", 64 * k, PAPEL, aire=-.01)
     for i, t in enumerate(lineas): L.texto(x, y + (44 + i * 36) * k, t, "AleroTexto", cuerpo * k, PAPEL if i == 0 else GRIS)
 
+def grande(L, x, y, numero, palabra, clase):
+    """La misma clave en grande y centrada en x, para tamaños chicos."""
+    w = 62; a = L.ancho(str(numero), "AleroAncha", 130, -.01); x0 = x - (a + w + 30) / 2
+    ventana(L, x0, y - 94, w, 94, clase, random.Random(4)); L.texto(x0 + w + 30, y, str(numero), "AleroAncha", 130, PAPEL, aire=-.01)
+    L.texto(x, y + 68, palabra, "AleroFuerte", 56, PAPEL, "m")
+
 def fachada(casos, letras, formato="horizontal", escala=1.0, pie=None, alto=800):
     """casos = {"llega", "no abre", "en venta", "vacía", "casino"}: cuántos enlaces hay de cada uno."""
     n = sum(casos.values()); apagadas = casos["no abre"] + casos["en venta"] + casos["vacía"]
-    W, H = {"horizontal": (1600, alto), "vertical": (1080, 1350), "cuadrado": (800, 800)}[formato]
+    W, H = {"horizontal": (1600, alto), "vertical": (1080, 1350), "cuadrado": (800, 800), "cabecera": (1200, 858)}[formato]
     L = Lienzo(W, H, escala, letras)
     L.degradado(0, 0, W, H, "#08080a", "#17171c")
     detalle = [f"no abren {casos['no abre']}", f"en venta {casos['en venta']}", f"sin contenido {casos['vacía']}"]
-    if formato in ("horizontal", "cuadrado"):
+    if formato == "cabecera":                                                # solo el edificio: el texto lo pone la página
+        suelo = edificio(L, 110, 34, 980, casos, max(1, round(math.sqrt(n * 15 / 7))), piso=1.2)
+        L.caja(0, suelo, W, 2.4, "#4a4a53")
+    elif formato in ("horizontal", "cuadrado"):
         x = W / 2 - 330; y = 52 + (H - 800) / 2; cols = max(1, round(math.sqrt(n * 15 / 7)))
         suelo = edificio(L, x, y, 660, casos, cols, piso=1.36)
-        L.texto(W / 2, suelo + 46, "Cada ventana es un enlace medido", "AleroTexto", 31, PAPEL, "m")
+        L.texto(W / 2, suelo + 46, "Cada ventana es un enlace medido", "AleroTexto", 37, PAPEL, "m")
         if formato == "horizontal":
-            dato(L, 76, 300, 1, ["llega"], casos["llega"], ["con luz: llegan", "al alojamiento"])
-            dato(L, 1216, 300, 1, ["no abre"], apagadas, ["apagadas", *detalle], 31)
-            dato(L, 1216, 590, 1, ["casino"], casos["casino"], ["con neón: abren", "un casino en línea"])
-            L.texto(76, suelo + 46, "Estudio Alero", "AleroAncha", 27, PAPEL, aire=-.02)
-            L.texto(1216, suelo + 46, "Piloto, dic. 2026", "AleroTexto", 28, GRIS)
+            grande(L, 200, 330, casos["llega"], "llegan", "llega")               # pocas palabras y grandes: Kaggle la muestra a 280 px
+            grande(L, 1400, 330, apagadas, "apagadas", "no abre")
+            grande(L, 1400, 600, casos["casino"], "casinos" if casos["casino"] != 1 else "casino", "casino")
+            L.texto(200, suelo + 47, "Estudio Alero", "AleroAncha", 34, PAPEL, "m", aire=-.02)
+            L.texto(1400, suelo + 47, "Piloto, dic. 2026", "AleroTexto", 32, GRIS, "m")
     else:
         cols = max(1, round(math.sqrt(n * 15 / 7)))
         suelo = edificio(L, 90, 66, 900, casos, cols, piso=1.2)

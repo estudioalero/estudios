@@ -10,6 +10,8 @@ Sacamos al azar 249 de las 8.826 fichas de alojamiento del [buscador de Sernatur
 
 **Límites:** habla de los alojamientos de ese buscador, no de todas las pymes. Un enlace que no llega puede ser un dato antiguo de la ficha: no significa que el negocio cerró. Un solo día. Incluye cadenas de hoteles.
 
+**En Kaggle:** [dataset](https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces) y [notebook](https://www.kaggle.com/code/estudioalero/a-donde-llevan-los-enlaces).
+
 ## Qué hay aquí
 | Archivo | Qué es |
 |---|---|

@@ -8,6 +8,7 @@ authors:
   - name: "Estudio Alero"
     email: hola@estudioalero.com
     website: "https://estudioalero.com"
+url: "https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces"
 repository-code: "https://github.com/estudioalero/estudios"
 license: CC-BY-4.0
 keywords:
