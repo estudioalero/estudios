@@ -60,19 +60,19 @@ def portada(casos, fichas, universo, margen, jpg):
     con_letra = lambda k: 'cero uno dos tres cuatro cinco seis siete ocho nueve diez'.split()[k].capitalize() if k <= 10 else str(k)
     in_words = lambda k: 'zero one two three four five six seven eight nine ten'.split()[k].capitalize() if k <= 10 else str(k)
     dibujo = (f"Un edificio de noche con {n} ventanas, una por enlace medido: {casos['llega']} con luz, "
-              f"{casos['no abre'] + casos['en venta'] + casos['vacía']} apagadas y {casos['casino']} con un siete de neón. Letrero: {round(100 * fallan / n)} % de los enlaces no llega.")
+              f"{fallan - casos['casino']} apagadas o con una marca y {casos['casino']} con un siete de neón. Letrero: {round(100 * fallan / n)} % de los enlaces no llega.")
     return f"""<div class="ea ea-hero"><div class="texto">
-<p class="marca">Estudio Alero <span>Piloto, dic. 2026</span></p>
-<h1>Casi la mitad de los enlaces del buscador oficial <em>no llega al alojamiento</em></h1>
-<p class="bajada">Abrimos, como lo haría un teléfono, los sitios que declaran {fichas} alojamientos elegidos al azar en el registro turístico de Chile. {con_letra(casos['casino'])} hoy muestran un casino en línea.</p>
-<p class="en">Almost half of the links in Chile's official lodging directory never reach the lodging. {in_words(casos['casino'])} now open an online casino.</p>
+<p class="marca">Estudio Alero <span>Diciembre de 2026</span></p>
+<h1>Cuatro de cada diez enlaces del buscador oficial <em>no llegan al alojamiento</em></h1>
+<p class="bajada">Abrimos, como lo haría un teléfono, los sitios que declaran {fichas} alojamientos elegidos al azar en el registro turístico de Chile. {con_letra(casos['casino'])} abrían un casino en línea.</p>
+<p class="en">Four in ten links in Chile's official lodging directory never reach the lodging. {in_words(casos['casino'])} opened an online casino.</p>
 </div><img alt="{dibujo}" src="data:image/jpeg;base64,{base64.b64encode(jpg).decode()}">
-<div class="pie"><p class="clave"><b>Cada ventana es un enlace medido.</b> Con luz, llega. Apagada, no abre, está en venta o no tiene contenido. Con un 7 de neón, abre un casino. El lugar de cada una es al azar.</p>
+<div class="pie"><p class="clave"><b>Cada ventana es un enlace medido.</b> Con luz, llega. Apagada, no abre. Con un cartel, está en venta; tachada, no tiene contenido; con un signo de pregunta, es una página ajena. Con un 7 de neón, abría un casino. El lugar de cada una es al azar.</p>
 <div class="ea-cifras">
 <p><strong>{fichas}</strong> fichas al azar, de {miles}</p>
 <p><strong>{n}</strong> enlaces que se pudieron medir</p>
 <p><strong>{fallan}</strong> no llegan: {round(100 * fallan / n)} %, con margen de {margen[0]} a {margen[1]} %</p>
-<p class="neon"><strong>{casos['casino']}</strong> abren un casino en línea</p>
+<p class="neon"><strong>{casos['casino']}</strong> abrían un casino en línea</p>
 </div></div></div>"""
 
 def tabla_html(filas):
@@ -80,5 +80,7 @@ def tabla_html(filas):
     h, antes = [], None
     for g, r, k, n, p, a, b in filas:
         if g != antes: h.append(f'<tr class="grupo"><td colspan="4">{g}</td></tr>'); antes = g
+        if "casino" in (g + r).lower():                                      # muy pocos casos: solo el conteo
+            h.append(f'<tr><td>{r}</td><td class="n">{k} de {n}</td><td class="n pct"></td><td>Muy pocos casos para un porcentaje</td></tr>'); continue
         h.append(f'<tr><td>{r}</td><td class="n">{k} de {n}</td><td class="n pct">{p} %</td><td>{a} a {b} %<span class="barra"><i style="left:{a}%;width:{b - a}%"></i><b style="left:{p}%"></b></span></td></tr>')
     return f'<div class="ea ea-tabla"><table><thead><tr><th>Respuesta</th><th class="n">Casos</th><th class="n">%</th><th>Margen (95 %)</th></tr></thead><tbody>{"".join(h)}</tbody></table></div>'

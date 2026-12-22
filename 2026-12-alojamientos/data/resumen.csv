@@ -1,0 +1,30 @@
+tema,valor,cuantos,de
+enlace en la ficha,sitio propio,232,500
+enlace en la ficha,ninguno,255,500
+enlace en la ficha,"red social, directorio o mal escrito",13,500
+registro,vigente,135,500
+registro,no vigente,338,500
+registro,sin dato,27,500
+a dónde lleva el enlace,llega al alojamiento,132,232
+a dónde lleva el enlace,no abre,80,232
+a dónde lleva el enlace,abre un casino en línea,3,232
+a dónde lleva el enlace,dirección en venta,4,232
+a dónde lleva el enlace,página vacía o en mantención,4,232
+a dónde lleva el enlace,abre otra página ajena,2,232
+a dónde lleva el enlace,no se pudo medir,7,232
+"llega, según registro (sin los no medibles)",vigente,67,81
+"llega, según registro (sin los no medibles)",no vigente,62,141
+"tiene sitio propio en la ficha, según tipo",Cabañas o camping,64,185
+"tiene sitio propio en la ficha, según tipo","Hostal, hostería o residencial",55,163
+"tiene sitio propio en la ficha, según tipo","Hotel, lodge o apart hotel",113,152
+"sitio propio en la ficha, por tanda",1 (piloto),110,250
+"no llega al alojamiento, por tanda (sin los no medibles)",1 (piloto),47,106
+"abre un casino en línea, por tanda (sin los no medibles)",1 (piloto),3,106
+"registro vigente, por tanda",1 (piloto),68,250
+"sitio propio en la ficha, por tanda",2 (ampliación),122,250
+"no llega al alojamiento, por tanda (sin los no medibles)",2 (ampliación),46,119
+"abre un casino en línea, por tanda (sin los no medibles)",2 (ampliación),0,119
+"registro vigente, por tanda",2 (ampliación),67,250
+portada de los que llegan,teléfono o WhatsApp en un toque,98,132
+portada de los que llegan,algún precio en la portada,20,132
+portada de los que llegan,se adapta al teléfono,110,132

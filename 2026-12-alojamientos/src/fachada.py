@@ -5,6 +5,11 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 TINTA, PAPEL, ROSA, GRIS = "#0c0c0e", "#f3efe8", "#ff2d55", "#a5a19a"
 
+def en_columnas(n):
+    """Columnas del edificio: si se puede, las que llenan todos los pisos justo."""
+    justas = [n // f for f in range(1, n + 1) if n % f == 0 and 1.8 <= n / f / f <= 3.2]
+    return min(justas, key=lambda c: abs(c * c / n - 2.14)) if justas else max(1, round(math.sqrt(n * 15 / 7)))
+
 def reparte(casos, columnas):
     """Decide dónde va cada ventana: al azar, con los casinos lejos entre sí. El lugar no significa nada."""
     n = sum(casos.values()); filas = math.ceil(n / columnas); arriba = n - columnas * (filas - 1)
@@ -70,20 +75,21 @@ def ventana(L, x, y, w, h, clase, azar):
         for d, color in ((L.dn, ROSA),):
             d.rounded_rectangle(L.p(x, y, x + w, y + h), fill=color, radius=r * L.e)
         L.d.rounded_rectangle(L.p(x + r, y + r, x + w - r, y + h - r), w * .12 * L.e, outline="#ff6d88", width=round(w * .085 * L.e))
-        L.texto(x + w / 2, y + h * .735, "7", "AleroAncha", h * .66, "#ffd3db", "m")
+        c = min(h * .66, w * .98); L.texto(x + w / 2, y + h / 2 + c * .36, "7", "AleroAncha", c, "#ffd3db", "m")
     else:
         L.degradado(x, y, w, h, "#141418", "#0b0b0d")
         L.caja(x + w / 2 - m * .35, y, m * .7, h, "#2b2b32")
         if clase == "en venta":
             L.caja(x - w * .06, y + h * .3, w * 1.12, h * .38, "#8d8a84")
-            L.texto(x + w / 2, y + h * .56, "VENTA", "AleroFuerte", w * .3, TINTA, "m")
+            if w * L.e > 44: L.texto(x + w / 2, y + h * .49 + w * .11, "VENTA", "AleroFuerte", w * .3, TINTA, "m")
+        if clase == "ajena": L.texto(x + w / 2, y + h / 2 + w * .36, "?", "AleroAncha", w, "#a5a19a", "m")
         if clase == "vacía":
             for a, b in (((x, y), (x + w, y + h)), ((x + w, y), (x, y + h))): L.linea([a, b], "#8d8a84", w * .09)
 
-def edificio(L, x, y, ancho, casos, columnas, piso=1.36, letrero=True, base=True):
+def edificio(L, x, y, ancho, casos, prop=.59, letrero=True, base=True):
     """Dibuja letrero y fachada. (x, y) es la esquina de arriba del letrero. Devuelve dónde toca el suelo."""
-    puestos, filas = reparte(casos, columnas); azar = random.Random(7)
-    borde = ancho * .035; paso = (ancho - 2 * borde) / columnas; alto = paso * piso; w = paso * .6; h = alto * .66
+    columnas = en_columnas(sum(casos.values())); puestos, filas = reparte(casos, columnas); azar = random.Random(7)
+    borde = ancho * .035; paso = (ancho - 2 * borde) / columnas; alto = ancho * prop / filas; w = paso * .62; h = min(alto * .68, w * 2)
     if letrero:
         n = sum(casos.values()); pct = f"{round(100 * (n - casos['llega']) / n)}"; c = ancho * .218
         frase = ["de los enlaces", "no llega"]; k = c * .29
@@ -125,38 +131,38 @@ def dato(L, x, y, k, clases, numero, lineas, cuerpo=31):
 
 def grande(L, x, y, numero, palabra, clase):
     """La misma clave en grande y centrada en x, para tamaños chicos."""
-    w = 62; a = L.ancho(str(numero), "AleroAncha", 130, -.01); x0 = x - (a + w + 30) / 2
-    ventana(L, x0, y - 94, w, 94, clase, random.Random(4)); L.texto(x0 + w + 30, y, str(numero), "AleroAncha", 130, PAPEL, aire=-.01)
+    k = min(1, 310 / (L.ancho(str(numero), "AleroAncha", 130, -.01) + 92)); a = L.ancho(str(numero), "AleroAncha", 130 * k, -.01)
+    w = 62 * k; x0 = x - (a + w * 1.48) / 2
+    ventana(L, x0, y - 94 * k, w, 94 * k, clase, random.Random(4)); L.texto(x0 + w * 1.48, y, str(numero), "AleroAncha", 130 * k, PAPEL, aire=-.01)
     L.texto(x, y + 68, palabra, "AleroFuerte", 56, PAPEL, "m")
 
 def fachada(casos, letras, formato="horizontal", escala=1.0, pie=None, alto=800):
-    """casos = {"llega", "no abre", "en venta", "vacía", "casino"}: cuántos enlaces hay de cada uno."""
-    n = sum(casos.values()); apagadas = casos["no abre"] + casos["en venta"] + casos["vacía"]
+    """casos = {"llega", "no abre", "en venta", "vacía", "ajena", "casino"}: cuántos enlaces hay de cada uno."""
+    n = sum(casos.values()); fallan = n - casos["llega"]
     W, H = {"horizontal": (1600, alto), "vertical": (1080, 1350), "cuadrado": (800, 800), "cabecera": (1200, 858)}[formato]
     L = Lienzo(W, H, escala, letras)
     L.degradado(0, 0, W, H, "#08080a", "#17171c")
-    detalle = [f"no abren {casos['no abre']}", f"en venta {casos['en venta']}", f"sin contenido {casos['vacía']}"]
+    detalle = [f"{casos['no abre']} no abren", f"{casos['en venta'] + casos['vacía']} en venta o vacíos", f"{casos['ajena']} páginas ajenas"]
     if formato == "cabecera":                                                # solo el edificio: el texto lo pone la página
-        suelo = edificio(L, 110, 34, 980, casos, max(1, round(math.sqrt(n * 15 / 7))), piso=1.2)
+        suelo = edificio(L, 110, 34, 980, casos, prop=.52)
         L.caja(0, suelo, W, 2.4, "#4a4a53")
     elif formato in ("horizontal", "cuadrado"):
-        x = W / 2 - 330; y = 52 + (H - 800) / 2; cols = max(1, round(math.sqrt(n * 15 / 7)))
-        suelo = edificio(L, x, y, 660, casos, cols, piso=1.36)
+        x = W / 2 - 330; y = 52 + (H - 800) / 2
+        suelo = edificio(L, x, y, 660, casos)
         L.texto(W / 2, suelo + 46, "Cada ventana es un enlace medido", "AleroTexto", 37, PAPEL, "m")
         if formato == "horizontal":
             grande(L, 200, 330, casos["llega"], "llegan", "llega")               # pocas palabras y grandes: Kaggle la muestra a 280 px
-            grande(L, 1400, 330, apagadas, "apagadas", "no abre")
-            grande(L, 1400, 600, casos["casino"], "casinos" if casos["casino"] != 1 else "casino", "casino")
+            grande(L, 1400, 330, fallan, "no llegan", "no abre")
+            grande(L, 1400, 600, casos["casino"], "son casinos", "casino")
             L.texto(200, suelo + 47, "Estudio Alero", "AleroAncha", 34, PAPEL, "m", aire=-.02)
-            L.texto(1400, suelo + 47, "Piloto, dic. 2026", "AleroTexto", 32, GRIS, "m")
+            L.texto(1400, suelo + 47, "Diciembre 2026", "AleroTexto", 32, GRIS, "m")
     else:
-        cols = max(1, round(math.sqrt(n * 15 / 7)))
-        suelo = edificio(L, 90, 66, 900, casos, cols, piso=1.2)
+        suelo = edificio(L, 90, 66, 900, casos, prop=.52)
         L.texto(540, suelo + 54, "Cada ventana es un enlace medido", "AleroTexto", 38, PAPEL, "m")
         y = suelo + 164
         dato(L, 90, y, 1.05, ["llega"], casos["llega"], ["con luz: llegan", "al alojamiento"])
-        dato(L, 420, y, 1.05, ["no abre"], apagadas, ["apagadas", *detalle], 30)
-        dato(L, 730, y, 1.05, ["casino"], casos["casino"], ["con neón: abren", "un casino en línea"], 30)
+        dato(L, 420, y, 1.05, ["no abre"], fallan, ["no llegan:", *detalle], 30)
+        dato(L, 730, y, 1.05, ["casino"], casos["casino"], ["con neón: abrían", "un casino en línea"], 30)
         for i, t in enumerate(pie or []): L.texto(90, H - 56 - (len(pie) - 1 - i) * 32, t, "AleroTexto", 25, GRIS)
         L.texto(990, H - 56, "Estudio Alero", "AleroAncha", 27, PAPEL, "r", aire=-.02)
     L.suma(L.luz, 12, .13); L.suma(L.luz, 60, .14); L.suma(L.neon, 9, .55); L.suma(L.neon, 34, .55)
