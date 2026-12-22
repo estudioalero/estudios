@@ -16,8 +16,8 @@ def reparte(casos, columnas):
     # Si no calza justo, el piso de arriba queda más angosto y centrado
     lugares = [(c + (columnas - arriba) / 2, 0) for c in range(arriba)] + [(c, f) for f in range(1, filas) for c in range(columnas)]
     raro = [k for k, v in casos.items() for _ in range(v) if k not in ("llega", "no abre")]
-    for semilla in range(5000):
-        azar = random.Random(semilla); sitio = lugares[:]; azar.shuffle(sitio)
+    for intento in range(5000):
+        azar = random.Random(intento); sitio = lugares[:]; azar.shuffle(sitio)
         puesto = list(zip(sitio, raro))
         lejos = lambda a, b, d: math.dist((a[0], a[1] * 1.4), (b[0], b[1] * 1.4)) >= d
         casinos = [p for p, k in puesto if k == "casino"]
