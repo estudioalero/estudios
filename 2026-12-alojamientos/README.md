@@ -16,13 +16,10 @@ Sacamos al azar 500 de las 8.826 fichas de alojamiento del [buscador de Sernatur
 
 **El estudio contado en simple:** https://estudioalero.com/estudios/enlaces-alojamientos-2026/
 
-**En Kaggle:** [dataset](https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces) y [notebook](https://www.kaggle.com/code/estudioalero/enlaces-que-no-llegan).
-
 ## Qué hay aquí
 | Archivo | Qué es |
 |---|---|
 | [`enlaces-alojamientos-chile.ipynb`](enlaces-alojamientos-chile.ipynb) | El notebook, con todos los gráficos y cifras |
-| `kaggle/` | El mismo notebook en un solo archivo, como está publicado en Kaggle |
 | `data/muestra.csv` | Una fila por ficha sorteada (500), en orden al azar |
 | `data/sitios_que_llegan.csv` | Una fila por sitio que llega (132). No se puede unir con la otra tabla, a propósito |
 | `data/resumen.csv` | Los totales |
@@ -54,6 +51,7 @@ Sacamos al azar 500 de las 8.826 fichas de alojamiento del [buscador de Sernatur
 |---|---|
 | `v1.0` | 500 fichas en dos tandas. Se agrega la columna `tanda` y el resultado «abre otra página ajena» |
 | `v1.0.1` | Mismos datos. La leyenda de la imagen ahora separa 132, 90 y 3, que suman los 225 enlaces |
+| `v1.0.2` | Mismos datos. Se agrega el enlace a la página del estudio |
 | `v0.1-piloto` | 249 fichas. Faltaba una que no había abierto y que se recuperó después: 47 de 105, y ahora 47 de 106 |
 
 ## Rehacerlo

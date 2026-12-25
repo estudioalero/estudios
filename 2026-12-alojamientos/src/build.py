@@ -1,6 +1,5 @@
 """Rehace todo desde data/: el notebook (corrido completo) y las imágenes.
-Salen dos copias con el mismo contenido: la de esta carpeta importa el código de src/, para que GitHub la muestre limpia,
-y la de kaggle/ lo lleva adentro, porque allá el notebook es un solo archivo.
+El notebook importa el código de src/, para que GitHub lo muestre limpio.
 Uso: python src/build.py            Requiere: ver requirements.txt"""
 import base64, json, pathlib, re, sys, zlib
 import nbformat as nf
@@ -12,15 +11,14 @@ sys.path.insert(0, str(SRC))
 from fachada import fachada
 LETRAS = json.loads((SRC / "fonts" / "fonts.json").read_text())
 REPO = "https://github.com/estudioalero/estudios"
-DATASET = "https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces"
-parte = lambda n: (SRC / n).read_text(encoding="utf-8").strip()
+PAGINA = "https://estudioalero.com/estudios/enlaces-alojamientos-2026/"
 def C(t, **cambios):
     for k, v in cambios.items(): t = t.replace(f"<<{k}>>", v)
     c = nf.v4.new_code_cell(re.sub(r"\n{3,}", "\n\n", t.strip()))
-    c.metadata.update({"_kg_hide-input": True, "jupyter": {"source_hidden": True}, "tags": ["hide-input"]}); return c   # código oculto
+    c.metadata.update({"jupyter": {"source_hidden": True}, "tags": ["hide-input"]}); return c   # código oculto
 
 def seccion(n, hallazgo, texto, ingles):
-    """Cada sección abre con el hallazgo en una frase. El estilo va en la línea: así pasa en Kaggle, y en GitHub queda un título normal."""
+    """Cada sección abre con el hallazgo en una frase. El estilo va en la línea: en GitHub queda un título normal."""
     return M(f"""<a id="s{n}"></a>
 
 ## <span style="font-family:'Alero Serif',Georgia,serif;display:block;text-wrap:balance;font-size:clamp(28px,5.6vw,38px);line-height:1.06;font-weight:400;letter-spacing:-.01em">{hallazgo}</span>
@@ -47,26 +45,20 @@ def M(t):
     for k, v in F.items(): t = t.replace(f"<<{k}>>", str(v))
     assert "<<" not in t, t; return nf.v4.new_markdown_cell(t)
 
-LIBRERIA = """# Letras Archivo e Instrument Serif (licencia OFL), recortadas a los signos que se usan aquí
-LETRAS = {k: zlib.decompress(base64.b85decode(v)) for k, v in {
-""" + "\n".join(f'    "{k}": "{v}",' for k, v in LETRAS.items()) + """
-}.items()}
-
-""" + parte("fachada.py") + "\n\n" + parte("portada.py")
 IMPORTA = """# El dibujo, la portada y los gráficos están en src/
 import json, sys; sys.path.insert(0, "src")
 from fachada import *; from portada import *; from graficos import *
 LETRAS = {k: zlib.decompress(base64.b85decode(v)) for k, v in json.loads(pathlib.Path("src/fonts/fonts.json").read_text()).items()}"""
 
-def notebook(libreria, graficos): return nf.v4.new_notebook(cells=[
+def notebook(): return nf.v4.new_notebook(cells=[
 C('''
 # La portada la dibuja este código desde los totales de la tabla: si cambian los datos, cambia el edificio.
 import base64, io, math, pathlib, tempfile, zlib
 import pandas as pd
 from IPython.display import HTML, display
 
-# Busca los CSV junto al notebook o en Kaggle
-lugares = [pathlib.Path("data"), pathlib.Path(".")] + [p.parent for p in pathlib.Path("/kaggle/input").glob("**/muestra.csv")]
+# Busca los CSV junto al notebook
+lugares = [pathlib.Path("data"), pathlib.Path(".")]
 BASE = next(p for p in lugares if (p / "muestra.csv").exists())
 muestra, sitios, resumen = [pd.read_csv(BASE / f"{n}.csv") for n in ("muestra", "sitios_que_llegan", "resumen")]
 UNIVERSO = 8826   # alojamientos que mostraba el buscador el 22-dic-2026
@@ -89,7 +81,7 @@ llega = medibles.resultado == "llega al alojamiento"
 no_llega = margen(int((~llega).sum()), len(medibles))
 jpg = io.BytesIO(); fachada(casos, LETRAS, "cabecera", 1.25).save(jpg, "JPEG", quality=90, subsampling=0)
 display(HTML(estilos(LETRAS) + portada(casos, len(muestra), UNIVERSO, (no_llega["desde %"], no_llega["hasta %"]), jpg.getvalue())))
-''', LIBRERIA=libreria),
+''', LIBRERIA=IMPORTA),
 M("""## En tres líneas
 1. Sacamos al azar <<fichas>> de las 8.826 fichas de alojamiento del [buscador de Sernatur](https://serviciosturisticos.sernatur.cl/) y abrimos cada sitio propio que declaran.
 2. De <<medidos>> enlaces que se pudieron medir, **<<llega>> llegan al alojamiento y <<fallan>> no: <<pct>> %**, con un margen de <<desde>> a <<hasta>> %.
@@ -115,8 +107,6 @@ M("""## En tres líneas
 6. [Las dos tandas dieron un resultado parecido](#s6)
 7. [Todas las cifras](#s7), [límites](#s8), [método](#s9) y [cómo citarlo](#s10)"""),
 C('''
-<<GRAFICOS>>
-
 for datos_letra in LETRAS.values():
     ruta = pathlib.Path(tempfile.mkdtemp()) / "letra.ttf"; ruta.write_bytes(datos_letra); font_manager.fontManager.addfont(str(ruta))
 
@@ -126,7 +116,7 @@ PIE = f"{len(muestra)} fichas al azar de 8.826 · 22-dic-2026"
 def filas_de(tema, nombres):
     t = tabla[tabla.tema == tema].set_index("valor")
     return [(nombre, *t.loc[valor, ["%", "desde %", "hasta %"]], f"{t.loc[valor, 'cuántos']} de {t.loc[valor, 'de']}") for valor, nombre in nombres.items()]
-''', GRAFICOS=graficos),
+'''),
 seccion(1, "Solo <<llega>> de <<fichas>> fichas llevan al sitio del alojamiento",
 "Más de la mitad de las fichas no anota un sitio web propio. Entre las que sí lo hacen, siete no dejaron entrar a un lector automático y quedan fuera de la cuenta.",
 "More than half of the listings declare no website of their own. Seven sites blocked automated readers and are left out."),
@@ -236,12 +226,12 @@ M("""<a id="s10"></a>
 ## <span style="font-family:'Alero Serif',Georgia,serif;display:block;text-wrap:balance;font-size:clamp(28px,5.6vw,38px);line-height:1.06;font-weight:400;letter-spacing:-.01em">Cómo citarlo</span>"""),
 C('''
 display(HTML(f"""<div class="ea ea-cierre">
-<p>Estudio Alero (2026). ¿A dónde llevan los enlaces del buscador oficial de alojamientos de Chile? Versión 1.0. <<DATASET>></p>
+<p>Estudio Alero (2026). ¿A dónde llevan los enlaces del buscador oficial de alojamientos de Chile? Versión 1.0. <<PAGINA>></p>
 <p>Dataset y textos con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>: se pueden usar citando la fuente. Código con licencia MIT. Los CSV, el código y el historial de cambios están en <a href="<<REPO>>">GitHub</a>.</p>
 <p>Fuente de las fichas: buscador público de servicios turísticos de Sernatur. Este trabajo no es de Sernatur ni cuenta con su respaldo.</p>
 <p>¿Viste un error? Escríbenos a hola@estudioalero.com.</p>
 <p class="marca">Estudio Alero</p></div>"""))
-''', REPO=REPO, DATASET=DATASET),
+''', REPO=REPO, PAGINA=PAGINA),
 ])
 def corre(nb, destino):
     nb.metadata.update(kernelspec={"name": "python3", "display_name": "Python 3", "language": "python"}, language_info={"name": "python"})
@@ -251,8 +241,7 @@ def corre(nb, destino):
         if c.cell_type == "code": c.metadata.pop("execution", None)
     destino.parent.mkdir(exist_ok=True); nf.write(nb, destino)
 
-corre(notebook(IMPORTA, ""), RAIZ / "enlaces-alojamientos-chile.ipynb")
-corre(notebook(LIBRERIA, parte("graficos.py")), RAIZ / "kaggle" / "enlaces-alojamientos-chile.ipynb")
+corre(notebook(), RAIZ / "enlaces-alojamientos-chile.ipynb")
 
 # Imágenes sueltas
 letras = {k: zlib.decompress(base64.b85decode(v)) for k, v in LETRAS.items()}
@@ -261,7 +250,7 @@ casos = {"llega": int(t["llega al alojamiento"]), "no abre": int(t["no abre"]), 
          "vacía": int(t["página vacía o en mantención"]), "ajena": int(t["abre otra página ajena"]), "casino": int(t["abre un casino en línea"])}
 SAL = RAIZ / "images"; SAL.mkdir(exist_ok=True)
 def guarda(im, nombre): im.save(SAL / nombre, quality=93, subsampling=0, optimize=True); print(nombre, im.size, (SAL / nombre).stat().st_size // 1024, "KB")
-guarda(fachada(casos, letras, escala=1.5), "cover-2400x1200.jpg")                          # Kaggle: portada 2:1; su miniatura es el cuadrado del centro
+guarda(fachada(casos, letras, escala=1.5), "cover-2400x1200.jpg")                          # 2:1; la miniatura es el cuadrado del centro
 guarda(fachada(casos, letras, "cuadrado", 1.5), "thumbnail-1200x1200.jpg")
 guarda(fachada(casos, letras, escala=.8), "github-1280x640.jpg")
 guarda(fachada(casos, letras, escala=.75, alto=836), "linkedin-link-1200x627.jpg")

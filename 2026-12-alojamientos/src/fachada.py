@@ -151,7 +151,7 @@ def fachada(casos, letras, formato="horizontal", escala=1.0, pie=None, alto=800)
         suelo = edificio(L, x, y, 660, casos)
         L.texto(W / 2, suelo + 46, "Cada ventana es un enlace medido", "AleroTexto", 37, PAPEL, "m")
         if formato == "horizontal":
-            grande(L, 200, 330, casos["llega"], "llegan", "llega")               # pocas palabras y grandes: Kaggle la muestra a 280 px
+            grande(L, 200, 330, casos["llega"], "llegan", "llega")               # pocas palabras y grandes: la miniatura se muestra a 280 px
             grande(L, 1400, 330, apagadas, "apagadas", "no abre")
             grande(L, 1400, 600, casos["casino"], "casinos", "casino")
             L.texto(200, suelo + 47, "Estudio Alero", "AleroAncha", 34, PAPEL, "m", aire=-.02)

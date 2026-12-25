@@ -52,7 +52,7 @@ ESTILO = """
 def estilos(letras):
     nombres = {"Alero Serif": "AleroSerif", "Alero Cursiva": "AleroCursiva", "Alero Ancha": "AleroAncha", "Alero Texto": "AleroTexto", "Alero Fuerte": "AleroFuerte"}
     fuentes = "".join(f'@font-face{{font-family:"{n}";src:url(data:font/ttf;base64,{base64.b64encode(letras[a]).decode()})}}' for n, a in nombres.items())
-    firme = re.sub(r"([a-z-]+:[^;{}]+?)(?:!important)?(?=[;}])", r"\1!important", ESTILO)   # Kaggle trae sus propios colores de párrafo y tabla
+    firme = re.sub(r"([a-z-]+:[^;{}]+?)(?:!important)?(?=[;}])", r"\1!important", ESTILO)   # el visor trae sus propios colores de párrafo y tabla
     return f"<style>{fuentes}{firme}</style>"
 
 def portada(casos, fichas, universo, margen, jpg):
