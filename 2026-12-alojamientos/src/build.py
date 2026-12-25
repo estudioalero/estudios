@@ -50,7 +50,14 @@ import json, sys; sys.path.insert(0, "src")
 from fachada import *; from portada import *; from graficos import *
 LETRAS = {k: zlib.decompress(base64.b85decode(v)) for k, v in json.loads(pathlib.Path("src/fonts/fonts.json").read_text()).items()}"""
 
+def resultado():
+    """Lo primero que se ve en GitHub es el resultado, no el código. La imagen va dentro del archivo."""
+    c = nf.v4.new_markdown_cell(f"![Un edificio de noche: cada ventana es un enlace medido](attachment:resultado.jpg)\n\n**{F['fallan']} de {F['medidos']} enlaces no llegan al alojamiento ({F['pct']} %). {F['casino']} abrían un casino en línea.** El código que dibuja y calcula está en cada celda.")
+    c["attachments"] = {"resultado.jpg": {"image/jpeg": base64.b64encode((RAIZ / "images" / "github-1280x640.jpg").read_bytes()).decode()}}
+    return c
+
 def notebook(): return nf.v4.new_notebook(cells=[
+resultado(),
 C('''
 # La portada la dibuja este código desde los totales de la tabla: si cambian los datos, cambia el edificio.
 import base64, io, math, pathlib, tempfile, zlib

@@ -1,8 +1,10 @@
 # ¿A dónde llevan los enlaces del buscador oficial de alojamientos?
 
-Versión 1.0. Medido el 22 de diciembre de 2026.
-
 ![Cada ventana es un enlace medido: 132 llegan al alojamiento y 93 no; tres de ellos abrían un casino en línea](images/github-1280x640.jpg)
+
+**De cada 10 enlaces que medimos, 4 no llegan al alojamiento (93 de 225). Tres abrían un casino en línea.**
+
+Versión 1.0. Medido el 22 de diciembre de 2026.
 
 Sacamos al azar 500 de las 8.826 fichas de alojamiento del [buscador de Sernatur](https://serviciosturisticos.sernatur.cl/) y abrimos, como lo haría un teléfono, cada sitio propio que declaran. De 225 enlaces que se pudieron medir, **132 llegan y 93 no: 41 %**, con un margen de 35 a 48 %.
 

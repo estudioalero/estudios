@@ -1,10 +1,10 @@
 # Estudios de Estudio Alero
 
+[![Un edificio de noche donde cada ventana es un enlace medido: 132 llegan al alojamiento y 93 no; tres de ellos tienen neón de casino](2026-12-alojamientos/images/github-1280x640.jpg)](2026-12-alojamientos/)
+
 Medimos cómo aparecen en internet los negocios de Chile. Cada estudio trae su dataset, su notebook y sus límites.
 
 *We measure how Chilean businesses show up online. Every study ships with its dataset, its notebook and its limitations.*
-
-[![Un edificio de noche donde cada ventana es un enlace medido: 132 llegan al alojamiento y 93 no; tres de ellos tienen neón de casino](2026-12-alojamientos/images/github-1280x640.jpg)](2026-12-alojamientos/)
 
 ## Estudios
 
