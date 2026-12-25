@@ -52,7 +52,7 @@ LETRAS = {k: zlib.decompress(base64.b85decode(v)) for k, v in json.loads(pathlib
 
 def resultado():
     """Lo primero que se ve en GitHub es el resultado, no el código. La imagen va dentro del archivo."""
-    c = nf.v4.new_markdown_cell(f"![Un edificio de noche: cada ventana es un enlace medido](attachment:resultado.jpg)\n\n**{F['fallan']} de {F['medidos']} enlaces no llegan al alojamiento ({F['pct']} %). {F['casino']} abrían un casino en línea.** El código que dibuja y calcula está en cada celda.")
+    c = nf.v4.new_markdown_cell(f"![Un edificio de noche: cada ventana es un enlace medido](attachment:resultado.jpg)\n\n**{F['fallan']} de {F['medidos']} enlaces no llegan al alojamiento ({F['pct']} %). Tres abrían un casino en línea.**")
     c["attachments"] = {"resultado.jpg": {"image/jpeg": base64.b64encode((RAIZ / "images" / "github-1280x640.jpg").read_bytes()).decode()}}
     return c
 
