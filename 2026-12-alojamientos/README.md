@@ -18,7 +18,7 @@ Sacamos al azar 500 de las 8.826 fichas de alojamiento del [buscador de Sernatur
 
 **El estudio contado en simple:** https://estudioalero.com/estudios/enlaces-alojamientos-2026/
 
-**En Kaggle:** [dataset](https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces) y [notebook](https://www.kaggle.com/code/estudioalero/enlaces-que-no-llegan).
+**[Cómo lo hicimos, paso a paso, en Kaggle](https://www.kaggle.com/code/estudioalero/enlaces-que-no-llegan)** (notebook con el código). Las tablas también están como [dataset en Kaggle](https://www.kaggle.com/datasets/estudioalero/alojamientos-chile-enlaces).
 
 ## Qué hay aquí
 | Archivo | Qué es |
